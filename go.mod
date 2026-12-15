@@ -148,3 +148,5 @@ replace github.com/loopsrage/tensor => ../tensor
 replace github.com/loopsrage/go_mltools => ../go_mltools
 
 replace github.com/loopsrage/go_torch => ../go_torch
+
+replace github.com/loopsrage/go_neural_networks => ../go_neural_networks
