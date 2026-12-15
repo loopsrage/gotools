@@ -23,7 +23,8 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/klippa-app/go-pdfium v1.21.5
-	github.com/loopsrage/go_mltools v0.0.0-20261125003425-93ce8e6c1f96
+	github.com/loopsrage/go_mltools v0.0.0-20261208020823-896f0738b4c3
+	github.com/loopsrage/go_proceduralphasespace v0.0.0-20261215181500-c9faf0500000
 	github.com/microsoft/go-mssqldb v1.12.0
 	github.com/ollama/ollama v0.40.16
 	github.com/openai/openai-go/v3 v3.2.0
@@ -102,8 +103,8 @@ require (
 	github.com/klauspost/compress v1.20.3 // indirect
 	github.com/klauspost/cpuid/v2 v2.4.1 // indirect
 	github.com/kylelemons/godebug v1.1.0 // indirect
-	github.com/loopsrage/go_torch v0.0.0-20261124235520-2a4dbffa292f // indirect
-	github.com/loopsrage/tensor v0.0.0-20261124224756-7fcd0ef9ee47 // indirect
+	github.com/loopsrage/go_torch v0.0.0-20261126171823-9a46af4c4ef7 // indirect
+	github.com/loopsrage/tensor v0.0.0-20261208020821-45ce7aab1a83 // indirect
 	github.com/mailru/easyjson v0.7.7 // indirect
 	github.com/mattn/go-colorable v0.1.12 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
@@ -139,3 +140,11 @@ require (
 	google.golang.org/genproto/googleapis/api v0.0.0-20261110000943-09e21b237f2c // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261110000943-09e21b237f2c // indirect
 )
+
+replace github.com/loopsrage/go_proceduralphasespace => ../go_proceduralphasespace
+
+replace github.com/loopsrage/tensor => ../tensor
+
+replace github.com/loopsrage/go_mltools => ../go_mltools
+
+replace github.com/loopsrage/go_torch => ../go_torch

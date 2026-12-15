@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/loopsrage/go_mltools/proceduralphasespace/ppsclient"
-	"github.com/loopsrage/go_mltools/proceduralphasespace"
+	"github.com/loopsrage/go_proceduralphasespace/ppsclient"
+	"github.com/loopsrage/go_proceduralphasespace"
 	"github.com/loopsrage/gotools/lib/fileslib"
 	"github.com/loopsrage/gotools/lib/idlib"
 	"github.com/loopsrage/gotools/lib/mcplib"
