@@ -61,7 +61,7 @@ go test -count=1 -run TestOllamaProviderWithClientInterface ./lib/ocrlib
 | `lib/ollamalib` | `Client` | `*OllamaClient` | Generation & embedding client contract. |
 | `lib/visionlib` | `Processor`, `DocumentRenderer` | `*pureGoProcessor`, `*gocvProcessor`, `*PDFRenderer` | Dual-backend image processor + pure-Go wazero PDFium renderer. |
 | `lib/ocrlib` | `Provider`, `ProviderRegistry` | `*TesseractCLIProvider`, `*GosseractProvider`, `*HTTPProvider`, `*OllamaProvider`, `*MLToolsProvider`, `*Registry` | `OllamaProvider` holds `ollamalib.Client` via `NewOllamaProviderWithClient`. |
-| `lib/docpipeline` | `Pipeline` | `*Engine` | `NewEngine` accepts `visionlib.Processor`, `visionlib.DocumentRenderer`, `ocrlib.ProviderRegistry` (typed-nil safe); `Engine.OCRRegistry()` returns `ocrlib.ProviderRegistry`; uses `indexQueue.Queue`. |
+| `lib/docpipeline` | `Pipeline` | `*Engine` | `NewEngine` accepts `ppsclient.PhaseClient`, `visionlib.Processor`, `visionlib.DocumentRenderer`, `ocrlib.ProviderRegistry` (typed-nil safe); `Engine.PPSClient()` returns `ppsclient.PhaseClient`, `Engine.OCRRegistry()` returns `ocrlib.ProviderRegistry`; uses `indexQueue.Queue`. |
 
 ### Web, Messaging, Auth, MCP & Proxy
 

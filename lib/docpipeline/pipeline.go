@@ -27,7 +27,7 @@ import (
 // Pipeline defines the document ingestion, OCR processing, and telemetry contract.
 type Pipeline interface {
 	OCRRegistry() ocrlib.ProviderRegistry
-	PPSClient() *ppsclient.Client
+	PPSClient() ppsclient.PhaseClient
 	Stats() map[string]any
 	Close() error
 	Process(ctx context.Context, req SubmitRequest) (*ProcessResult, error)
@@ -36,7 +36,7 @@ type Pipeline interface {
 // Engine runs the unified 7-stage indexQueue pipeline for both PDF documents and direct images.
 type Engine struct {
 	cfg       Config
-	ppsClient *ppsclient.Client
+	ppsClient ppsclient.PhaseClient
 	proc      visionlib.Processor
 	pdfRender visionlib.DocumentRenderer
 	embedder  *visionembed.Embedder
@@ -69,7 +69,7 @@ func isNilInterface(v any) bool {
 func NewEngine(
 	parentCtx context.Context,
 	cfg Config,
-	ppsClient *ppsclient.Client,
+	ppsClient ppsclient.PhaseClient,
 	proc visionlib.Processor,
 	pdfRender visionlib.DocumentRenderer,
 	embedder *visionembed.Embedder,
@@ -78,7 +78,7 @@ func NewEngine(
 	if parentCtx == nil {
 		parentCtx = context.Background()
 	}
-	if ppsClient == nil {
+	if isNilInterface(ppsClient) {
 		ppsClient = ppsclient.NewClient(cfg.PhaseServer)
 	}
 	cfg.PhaseServer = ppsClient.Config()
@@ -160,8 +160,8 @@ func NewEngine(
 // OCRRegistry returns the active swappable OCR provider registry.
 func (e *Engine) OCRRegistry() ocrlib.ProviderRegistry { return e.ocrReg }
 
-// PPSClient returns the proceduralphaseserver Client.
-func (e *Engine) PPSClient() *ppsclient.Client { return e.ppsClient }
+// PPSClient returns the proceduralphaseserver PhaseClient.
+func (e *Engine) PPSClient() ppsclient.PhaseClient { return e.ppsClient }
 
 // Stats returns live Abacus counters and indexQueue telemetry.
 func (e *Engine) Stats() map[string]any {

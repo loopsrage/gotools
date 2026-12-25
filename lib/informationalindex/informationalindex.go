@@ -63,7 +63,7 @@ type GraphIndex interface {
 // AgentInformationalGraphIndex manages agent knowledge/staging graph nodes strictly via
 // go_mltools/ppsclient (zero PostgreSQL pgvector dependency).
 type AgentInformationalGraphIndex struct {
-	PPS        *ppsclient.Client
+	PPS        ppsclient.PhaseClient
 	Collection string
 	Dim        int
 }
@@ -71,7 +71,7 @@ type AgentInformationalGraphIndex struct {
 var _ GraphIndex = (*AgentInformationalGraphIndex)(nil)
 
 // NewAgentInformationalGraphIndex constructs a PPS-backed informational graph index.
-func NewAgentInformationalGraphIndex(client *ppsclient.Client, collection string, dim int) *AgentInformationalGraphIndex {
+func NewAgentInformationalGraphIndex(client ppsclient.PhaseClient, collection string, dim int) *AgentInformationalGraphIndex {
 	if collection == "" {
 		collection = "agent_informational_graph"
 	}
@@ -145,7 +145,7 @@ func (idx *AgentInformationalGraphIndex) DeleteNode(ctx context.Context, topicPa
 
 // NewGeodesicLifecycleMCPServer creates the canonical 6-tool / 2-prompt MCP server
 // (`pgvector-geodesic-lifecycle`) backed 100% by go_mltools/ppsclient (zero pgvector).
-func NewGeodesicLifecycleMCPServer(client *ppsclient.Client) *mcplib.Server {
+func NewGeodesicLifecycleMCPServer(client ppsclient.PhaseClient) *mcplib.Server {
 	srv := mcplib.NewServer("pgvector-geodesic-lifecycle", "2.0.0-pps")
 
 	srv.RegisterTool(mcplib.Tool{
