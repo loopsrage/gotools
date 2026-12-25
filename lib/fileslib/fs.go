@@ -486,10 +486,24 @@ func (m *MemoryFS) Put(ctx context.Context, localPath, remotePath string, overwr
 
 func (m *MemoryFS) Close() error { return nil }
 
+var (
+	_ MutableFS = (*LocalFS)(nil)
+	_ MutableFS = (*MemoryFS)(nil)
+)
+
+// Registry defines the named FS lookup and registration contract.
+type Registry interface {
+	Register(name string, f FS)
+	RegisterFilesystems(filesystems map[string]FS)
+	Filesystem(name string) (FS, error)
+}
+
 // FilesystemIndex provides a thread-safe named registry of FS implementations.
 type FilesystemIndex struct {
 	idx *index.Index
 }
+
+var _ Registry = (*FilesystemIndex)(nil)
 
 const fsRegistryBucket = "filesystems"
 

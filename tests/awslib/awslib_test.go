@@ -287,7 +287,7 @@ func TestAwsSqlConStrInspectAndSearch(t *testing.T) {
 		t.Fatalf("INSERT error: %v", err)
 	}
 
-	db := awslib.NewAwsSqlWithDB(memDB, cfg)
+	var db sqllib.CloudSQL = awslib.NewAwsSqlWithDB(memDB, cfg)
 
 	tables, err := db.InspectTables(ctx, "")
 	if err != nil || len(tables) != 1 || tables[0] != "items" {

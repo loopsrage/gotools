@@ -33,11 +33,19 @@ type BrainConversation struct {
 	UpdatedAt      string      `json:"updated_at"`
 }
 
+// ConversationLedger defines the Antigravity conversation ledger scanning contract.
+type ConversationLedger interface {
+	ListConversations() ([]BrainConversation, error)
+	LiveSignature() string
+}
+
 // AntigravityBrainLedger scans an Antigravity brain root directory, extracts transcripts,
 // markdown artifacts, fenced code blocks, directory trees, and live SHA-256 signatures.
 type AntigravityBrainLedger struct {
 	RootDir string
 }
+
+var _ ConversationLedger = (*AntigravityBrainLedger)(nil)
 
 // NewAntigravityBrainLedger creates a ledger scanner rooted at rootDir.
 func NewAntigravityBrainLedger(rootDir string) *AntigravityBrainLedger {
@@ -153,12 +161,22 @@ type BenchmarkEntry struct {
 	Metadata      map[string]any `json:"metadata,omitempty"`
 }
 
+// Ledger defines the persistent benchmark history and leaderboard contract.
+type Ledger interface {
+	Load() error
+	Append(e BenchmarkEntry) error
+	History() []BenchmarkEntry
+	Leaderboard() []BenchmarkEntry
+}
+
 // BenchmarkLedger manages persistent benchmark history and ranked leaderboards on disk.
 type BenchmarkLedger struct {
 	mu      sync.RWMutex
 	path    string
 	entries []BenchmarkEntry
 }
+
+var _ Ledger = (*BenchmarkLedger)(nil)
 
 // NewBenchmarkLedger opens or initializes a BenchmarkLedger backed by jsonPath.
 func NewBenchmarkLedger(jsonPath string) *BenchmarkLedger {

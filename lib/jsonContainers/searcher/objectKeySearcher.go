@@ -12,6 +12,8 @@ type KeySearcher struct {
 	Results []*container.Container
 }
 
+var _ ContainerSearcher = (*KeySearcher)(nil)
+
 // Current is called by Dfs to provide the current iterations *Container
 func (o *KeySearcher) Current(cnt *container.Container) {
 	switch v := cnt.Value().(type) {
@@ -25,6 +27,8 @@ func (o *KeySearcher) Current(cnt *container.Container) {
 type ValueSearcher struct {
 	results map[interface{}]interface{}
 }
+
+var _ ContainerSearcher = (*ValueSearcher)(nil)
 
 // Current is called by Dfs to provide the current iterations *Container
 func (o *ValueSearcher) Current(cnt *container.Container) {

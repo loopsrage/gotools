@@ -25,11 +25,20 @@ type SecretProperties struct {
 	Enabled bool   `json:"enabled"`
 }
 
+// SecretsClient defines the Azure Key Vault Secrets client contract.
+type SecretsClient interface {
+	GetSecret(ctx context.Context, secretID string) (string, error)
+	PutSecret(ctx context.Context, secretID, secretString string) (map[string]string, error)
+	ListSecrets(ctx context.Context, maxResults int) ([]SecretProperties, error)
+}
+
 // AzureSecrets wraps official azsecrets.Client.
 type AzureSecrets struct {
 	Config AzureSecretsConfig
 	Client *azsecrets.Client
 }
+
+var _ SecretsClient = (*AzureSecrets)(nil)
 
 // NewAzureSecrets validates config and constructs an AzureSecrets client backed by azsecrets.Client.
 func NewAzureSecrets(cfg AzureSecretsConfig) (*AzureSecrets, error) {

@@ -48,4 +48,15 @@ func TestScraperHTTPHTMLAndRSSAndRobots(t *testing.T) {
 	if err != nil || len(feed.FeedItems) != 1 || feed.FeedItems[0].Title != "Go Release" {
 		t.Fatalf("Fetch feed: %+v err=%v", feed, err)
 	}
+
+	// Verify custom RobotsPolicy and Fetcher interface usage.
+	sc.Robots = denyAllRobots{}
+	var fetcher Fetcher = sc
+	if _, err := fetcher.Fetch(context.Background(), srv.URL+"/page", FetchOptions{RespectRobots: true}); err == nil {
+		t.Fatal("expected custom RobotsPolicy to block fetch")
+	}
 }
+
+type denyAllRobots struct{}
+
+func (denyAllRobots) Allowed(_ context.Context, _ string) bool { return false }

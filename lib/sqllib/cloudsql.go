@@ -50,6 +50,17 @@ type SearchOptions struct {
 	LastItem   interface{}
 }
 
+// CloudSQL defines the unified SQL inspection and keyset-search contract
+// implemented by awslib.AwsSql, azurelib.AzureSql, and gclib.GcpSql.
+type CloudSQL interface {
+	InspectTables(ctx context.Context, schema string) ([]string, error)
+	InspectColumns(ctx context.Context, table, schema string) ([]ColumnInfo, error)
+	TableMetadata(ctx context.Context, table, schema string) (*TableMetadata, error)
+	BuildSearchQuery(opts SearchOptions) (string, []interface{}, error)
+	Search(ctx context.Context, opts SearchOptions) ([]map[string]interface{}, error)
+	Close() error
+}
+
 // IntPtr returns a pointer to n for configuring SearchOptions.Limit.
 func IntPtr(n int) *int {
 	return &n

@@ -87,6 +87,19 @@ type Response struct {
 	Error   *RPCError `json:"error,omitempty"`
 }
 
+// MCPServer defines the JSON-RPC 2.0 Model Context Protocol server contract.
+type MCPServer interface {
+	http.Handler
+	RegisterTool(t Tool)
+	RegisterResource(r Resource)
+	RegisterPrompt(p Prompt)
+	ToolNames() []string
+	ResourceURIs() []string
+	PromptNames() []string
+	HandleRequest(ctx context.Context, req Request) *Response
+	RunStdio(ctx context.Context, r io.Reader, w io.Writer) error
+}
+
 // Server is a reusable JSON-RPC 2.0 MCP server supporting HTTP (single + batch) and stdio transports.
 type Server struct {
 	mu        sync.RWMutex
@@ -96,6 +109,8 @@ type Server struct {
 	resources map[string]Resource
 	prompts   map[string]Prompt
 }
+
+var _ MCPServer = (*Server)(nil)
 
 // NewServer creates a named MCP Server.
 func NewServer(name, version string) *Server {

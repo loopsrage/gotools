@@ -53,6 +53,8 @@ type AzureSql struct {
 	Config AzureSqlConfig
 }
 
+var _ sqllib.CloudSQL = (*AzureSql)(nil)
+
 // NewAzureSql opens a database/sql handle using driverName (default "sqlserver") and dsn (default cfg.SQLServerDSN()).
 func NewAzureSql(driverName, dsn string, cfg AzureSqlConfig) (*AzureSql, error) {
 	if driverName == "" {

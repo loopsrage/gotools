@@ -23,12 +23,20 @@ type AwsAiConfig struct {
 	HTTPClient              *http.Client
 }
 
+// AIClient defines the Bedrock AI invocation and model discovery contract.
+type AIClient interface {
+	InvokeModel(ctx context.Context, modelID, prompt string, maxTokens int, temperature float64, extra map[string]interface{}) (string, error)
+	ListModels(ctx context.Context) ([]map[string]interface{}, error)
+}
+
 // AwsAi wraps official aws-sdk-go-v2 bedrockruntime.Client and bedrock.Client.
 type AwsAi struct {
 	Config        AwsAiConfig
 	RuntimeClient *bedrockruntime.Client
 	BedrockClient *bedrock.Client
 }
+
+var _ AIClient = (*AwsAi)(nil)
 
 // NewAwsAi constructs an AwsAi client backed by aws-sdk-go-v2 Bedrock & BedrockRuntime SDKs.
 func NewAwsAi(cfg AwsAiConfig) (*AwsAi, error) {

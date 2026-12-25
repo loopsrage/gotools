@@ -11,10 +11,24 @@ import (
 	"strings"
 )
 
+// Reader defines the indexed JSON settings lookup contract.
+type Reader interface {
+	StoreSettings(cont *container.Container)
+	ReadJson(reader io.Reader) error
+	Setting(appName, path string) (interface{}, error)
+	Int64(appName, path string) int64
+	String(appName, path string) string
+	Strings(appName, path string) []string
+	Bool(appName, path string) bool
+	FindValues(reg *regexp.Regexp) (map[string]interface{}, error)
+}
+
 type JsonIndexer struct {
 	idx  *index.Index
 	cidx *index.Index
 }
+
+var _ Reader = (*JsonIndexer)(nil)
 
 const conta = "containers"
 const values = "values"

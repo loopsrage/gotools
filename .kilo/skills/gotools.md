@@ -97,6 +97,7 @@ gotools/
 Conventions observed across packages:
 - Package doc comment on the first non-blank line (e.g. `// Package ocrlib provides ...`).
 - Constructors named `New<Thing>()`, config structs with `json`/`yaml` tags, `DefaultConfig()` where applicable.
+- **Direct Interfaces & Compile-Time Assertions**: Stateful service, client, store, registry, queue, and pipeline packages declare exported direct interfaces alongside their concrete types and enforce them with `var _ Interface = (*Impl)(nil)` (37 of 71 packages declare exported interfaces; 31 packages carry compile-time assertions). Internal consumers (`docpipeline.NewEngine`, `ocrlib.OllamaProvider`, `resilience.Do`, `scraperlib.Scraper`, `appcontroller.WebAppWithWorkers`) accept interfaces directly while guarding against typed-nil pointers.
 - Thread-safe via `sync.RWMutex` or `sync/atomic`; context-first signatures (`ctx context.Context` first param).
 - Errors returned, not panicked (except `configBase.NewFeatureController` which panics on settings load failure).
 - Cloud clients accept an optional `*http.Client` for injection/testing.
@@ -604,22 +605,60 @@ iq.Start(); iq.EnqueueContext(ctx, stage, id, task); iq.Flush(stage)
 
 ---
 
-## Full package index (lib/, 55 packages)
+## Full package index (lib/, 55 top-level dirs / 71 Go packages)
 
 | Category | Packages |
 |---|---|
 | Core helpers | concurr, index, onceler, toggle, timelib, controller, catchPanic, clsr, gziplib |
-| Cloud | awslib, azurelib, secretslib |
+| Cloud | awslib, azurelib, gclib, secretslib |
 | AI/LLM/OCR | ollamalib, gmaillib, ocrlib, visionlib, gocvlib, gosseractlib |
 | Pipelines | docpipeline, pdfpipeline, etllib |
 | Web/HTTP | weblib, httplib, webhooklib, scraperlib, emaillib |
-| Databases | sqllib, mysqllib (+ awslib.sql, azurelib.sql) |
+| Databases | sqllib, mysqllib (+ awslib.sql, azurelib.sql, gclib.sql) |
 | Settings | settings, configBase, featureSettings, featureflags |
 | Lifecycle | serviceController, controller, appcontroller, queueController, onceler |
 | Resilience | resilience |
 | MCP | mcplib |
-| Data/index/reflection | indexQueue, jsonContainers, jsonIndexer, informationalindex, dataCollection, dataWrapper, reflectStruct, reflectTags |
-| Utilities | measureTime, timelib, quickTimeFormats, idlib, fileslib, fuzzy, gclib, benchmarkledger, auditlib, gen |
+| Data/index/reflection | indexQueue, jsonContainers, jsonIndexer, informationalindex, dataCollection, dataWrapper, reflectStruct, reflectTags, reflectindex |
+| Utilities | measureTime, timelib, quickTimeFormats, idlib, fileslib, fuzzy, benchmarkledger, auditlib, gen |
+
+### Direct Interface Catalog (with compile-time `var _` assertions)
+
+| Package | Exported Interface(s) | Implementing Concrete Type(s) |
+|---|---|---|
+| `sqllib` | `CloudSQL` | `*awslib.AwsSql`, `*azurelib.AzureSql`, `*gclib.GcpSql` |
+| `awslib` | `AIClient`, `SecretsClient` (+ `fileslib.FS`, `sqllib.CloudSQL`) | `*AwsAi`, `*AwsSecrets`, `*AwsBlob`, `*AwsSql` |
+| `azurelib` | `AIClient`, `SecretsClient` (+ `fileslib.FS`, `sqllib.CloudSQL`) | `*AzureAi`, `*AzureSecrets`, `*AzureBlob`, `*AzureSql` |
+| `gclib` | `AIClient`, `SecretsClient` (+ `fileslib.FS`, `sqllib.CloudSQL`) | `*GcpAi`, `*GcpSecrets`, `*GcsBlob`, `*GcpSql` |
+| `fileslib` | `FS`, `MutableFS`, `Registry` | `*LocalFS`, `*MemoryFS`, `*FilesystemIndex` |
+| `ollamalib` | `Client` | `*OllamaClient` |
+| `visionlib` | `Processor`, `DocumentRenderer` | `*pureGoProcessor`, `*gocvProcessor`, `*PDFRenderer` |
+| `ocrlib` | `Provider`, `ProviderRegistry` | `*TesseractCLIProvider`, `*GosseractProvider`, `*HTTPProvider`, `*OllamaProvider`, `*MLToolsProvider`, `*Registry` |
+| `docpipeline` | `Pipeline` | `*Engine` (`NewEngine` accepts `visionlib.Processor`, `visionlib.DocumentRenderer`, `ocrlib.ProviderRegistry`; uses `indexQueue.Queue`) |
+| `emaillib` | `MailSender` | `*Sender` |
+| `gmaillib` | `GmailService`, `InboxSorter` | `*GmailClient`, `*GmailSorter` |
+| `scraperlib` | `RobotsPolicy`, `Fetcher` | `*RobotsChecker`, `*Scraper` (`Scraper.Robots` is `RobotsPolicy`) |
+| `webhooklib` | `Queue` | `*WebhookQueue` |
+| `oauthsession` | `SessionManager` | `*Manager` |
+| `mcplib` | `MCPServer` (embeds `http.Handler`) | `*Server` |
+| `weblib` | `JSONConn` | `*WSConn` |
+| `mysqllib/mysqlProxy` | `Tunnel` | `*Proxy` |
+| `secretslib` | `SecretStore` | `*Store` |
+| `featureflags` | `FlagStore` | `*Store` |
+| `settings` | `Store` | `*SettingsStore` |
+| `auditlib` | `Logger` | `*AuditLog` |
+| `benchmarkledger` | `ConversationLedger`, `Ledger` | `*AntigravityBrainLedger`, `*BenchmarkLedger` |
+| `informationalindex` | `CRUDService`, `GraphIndex` | `*FSBaseCrudService`, `*AgentInformationalGraphIndex` |
+| `jsonIndexer` | `Reader` | `*JsonIndexer` |
+| `reflectindex` | `PathIndexer` | `*Indexer` |
+| `featureSettings` | `AttributeStore` | `*Config` |
+| `resilience` | `Breaker`, `Limiter` | `*CircuitBreaker`, `*RateLimiter` (`Do` accepts `Limiter`, `Breaker`) |
+| `appcontroller` | `ServiceRegistry`, `Worker`, `Runner` | `*AppIndex`, `*PeriodicProducer`, `*WebAppWithWorkers` (`Workers []Worker`) |
+| `indexQueue` | `Queue` | `*IndexQueue` |
+| `controller` | (`serviceController.Controller`) | `*Controller` |
+| `queueController` | `QueueAction`, `QueueD` (+ `concurr.Action`) | `*QueueData`, `*QueueActionWrapper` |
+| `jsonContainers/searcher` | `ContainerSearcher` | `*KeySearcher`, `*ValueSearcher` |
+| `concurr`, `configBase`, `gen/nodes`, `gocvlib/effects`, `serviceController`, `timelib` | `Action`, `Feature`, `QueueAction`, `Effect`, `Controller`/`Action`, `TargetTime` | Implementations across `lib/` |
 
 Tests mirror `lib/` under `tests/` (34 package test dirs).
 

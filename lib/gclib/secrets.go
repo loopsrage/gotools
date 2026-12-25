@@ -29,11 +29,22 @@ type GcpSecretsConfig struct {
 	ClientOptions   []option.ClientOption
 }
 
+// SecretsClient defines the Google Cloud Secret Manager client contract.
+type SecretsClient interface {
+	SecretPath(secretID string) string
+	GetSecret(ctx context.Context, secretID string) (string, error)
+	PutSecret(ctx context.Context, secretID, secretString string) (map[string]string, error)
+	ListSecrets(ctx context.Context, maxResults int) ([]map[string]interface{}, error)
+	Close() error
+}
+
 // GcpSecrets wraps official cloud.google.com/go/secretmanager/apiv1.Client.
 type GcpSecrets struct {
 	Config GcpSecretsConfig
 	Client *secretmanager.Client
 }
+
+var _ SecretsClient = (*GcpSecrets)(nil)
 
 // NewGcpSecrets initializes a GcpSecrets client backed by cloud.google.com/go/secretmanager/apiv1.
 func NewGcpSecrets(cfg GcpSecretsConfig) (*GcpSecrets, error) {

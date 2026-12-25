@@ -108,10 +108,20 @@ func pyTitle(s string) string {
 	return b.String()
 }
 
+// InboxSorter defines the Gmail inbox sorting and categorization contract.
+type InboxSorter interface {
+	SortInbox(ctx context.Context, rules map[string]string, archive bool, maxResults *int) (map[string]int, error)
+	SortByDomain(ctx context.Context, domain, labelName string, archive bool, maxResults *int) (int, error)
+	PreviewSort(ctx context.Context, rules map[string]string, threshold int, maxResults *int, onProgress ProgressFunc) (map[string][]MatchedMessage, error)
+	AutoCategorizeInbox(ctx context.Context, threshold, minGroupSize int, maxResults *int, pageSize int, onProgress ProgressFunc) (map[string][]MatchedMessage, error)
+}
+
 // GmailSorter organizes Gmail inbox messages by query rules, domains, fuzzy previews, and auto-categories.
 type GmailSorter struct {
 	Client GmailService
 }
+
+var _ InboxSorter = (*GmailSorter)(nil)
 
 // NewGmailSorter creates a GmailSorter wrapping client.
 func NewGmailSorter(client GmailService) *GmailSorter {

@@ -19,11 +19,22 @@ type FeatureFlag struct {
 	UpdatedAt   string            `json:"updated_at"`
 }
 
+// FlagStore defines the feature flag CRUD and evaluation contract.
+type FlagStore interface {
+	Set(flag FeatureFlag) FeatureFlag
+	Get(name string) (FeatureFlag, bool)
+	Delete(name string) bool
+	List() []FeatureFlag
+	Evaluate(flagName, userID string, attrs map[string]string) bool
+}
+
 // Store provides thread-safe CRUD and deterministic evaluation for FeatureFlags.
 type Store struct {
 	mu    sync.RWMutex
 	flags map[string]FeatureFlag
 }
+
+var _ FlagStore = (*Store)(nil)
 
 // NewStore creates an empty feature flag Store.
 func NewStore() *Store {

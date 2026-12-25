@@ -19,6 +19,8 @@ type QueueData struct {
 	trace      *concurr.TsList
 }
 
+var _ QueueD = (*QueueData)(nil)
+
 const attributes = "attributes"
 
 func (c *QueueData) Derivative() string {

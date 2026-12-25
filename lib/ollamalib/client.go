@@ -7,12 +7,23 @@ import (
 	"github.com/ollama/ollama/api"
 )
 
+// Client defines the Ollama generation and embeddings client contract.
+type Client interface {
+	Model() string
+	EmbeddingModel() string
+	Request(request *api.GenerateRequest, handle GenerateResponseWrapper) error
+	Embeddings(request *api.EmbeddingRequest) ([]float64, error)
+	NewRequest(prompt string, context []int, images []api.ImageData) *api.GenerateRequest
+}
+
 type OllamaClient struct {
 	ctx            context.Context
 	client         *api.Client
 	model          *atomic.Value
 	embeddingModel *atomic.Value
 }
+
+var _ Client = (*OllamaClient)(nil)
 
 func (cl *OllamaClient) Model() string {
 	x, _ := cl.model.Load().(string)

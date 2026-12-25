@@ -30,6 +30,15 @@ type Event struct {
 	DeliveredAt string            `json:"delivered_at,omitempty"`
 }
 
+// Queue defines the outbound webhook queueing and delivery contract.
+type Queue interface {
+	Enqueue(ev Event) Event
+	DeliverOne(ctx context.Context, ev Event) (Event, error)
+	Flush(ctx context.Context) (delivered int, failed int)
+	DeadLetters() []Event
+	Stats() map[string]any
+}
+
 // WebhookQueue manages pending, delivered, and dead-lettered webhook events.
 type WebhookQueue struct {
 	mu         sync.Mutex
@@ -39,6 +48,8 @@ type WebhookQueue struct {
 	client     *http.Client
 	baseDelay  time.Duration
 }
+
+var _ Queue = (*WebhookQueue)(nil)
 
 // NewWebhookQueue creates a new WebhookQueue with an HTTP timeout and retry base delay.
 func NewWebhookQueue(timeout, baseDelay time.Duration) *WebhookQueue {

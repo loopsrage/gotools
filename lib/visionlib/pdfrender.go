@@ -20,6 +20,13 @@ type RenderedPage struct {
 	NativeText string
 }
 
+// DocumentRenderer defines the PDF page counting and rasterization contract.
+type DocumentRenderer interface {
+	PageCount(pdfBytes []byte) (int, error)
+	RenderPage(pdfBytes []byte, pageIndex, dpi int) (*RenderedPage, error)
+	Close() error
+}
+
 // PDFRenderer manages a pure-Go wazero PDFium WebAssembly worker pool.
 type PDFRenderer struct {
 	maxTotal int
@@ -27,6 +34,8 @@ type PDFRenderer struct {
 	pool     pdfium.Pool
 	initErr  error
 }
+
+var _ DocumentRenderer = (*PDFRenderer)(nil)
 
 // NewPDFRenderer constructs a lazy-initialized pure-Go PDFium renderer pool.
 func NewPDFRenderer(maxTotal int) *PDFRenderer {

@@ -32,10 +32,18 @@ func DefaultGmailConfig(username, appPassword string) SMTPConfig {
 	}
 }
 
+// MailSender defines the email and Google Fi SMS delivery contract.
+type MailSender interface {
+	Send(to []string, subject, body string, isHTML bool) error
+	SendGoogleFiSMS(phone, text string) error
+}
+
 // Sender dispatches plain-text/HTML emails and Google Fi SMS gateways via SMTP.
 type Sender struct {
 	Config SMTPConfig
 }
+
+var _ MailSender = (*Sender)(nil)
 
 // NewSender creates an SMTP Sender.
 func NewSender(cfg SMTPConfig) *Sender {

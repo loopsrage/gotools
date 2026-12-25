@@ -54,6 +54,8 @@ type AwsSql struct {
 	Config AwsSqlConfig
 }
 
+var _ sqllib.CloudSQL = (*AwsSql)(nil)
+
 // NewAwsSql opens a database/sql handle using driverName (default "sqlserver") and dsn (default cfg.SQLServerDSN()).
 func NewAwsSql(driverName, dsn string, cfg AwsSqlConfig) (*AwsSql, error) {
 	if driverName == "" {

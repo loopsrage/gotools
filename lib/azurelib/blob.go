@@ -59,6 +59,8 @@ type AzureBlob struct {
 	backend fileslib.FS
 }
 
+var _ fileslib.FS = (*AzureBlob)(nil)
+
 // NewAzureBlob constructs an AzureBlob client backed by the official azblob SDK.
 func NewAzureBlob(cfg AzureBlobConfig) (*AzureBlob, error) {
 	serviceURL := strings.TrimRight(cfg.EndpointURL, "/")

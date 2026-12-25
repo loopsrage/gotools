@@ -451,7 +451,7 @@ func TestGcpSqlConfigInspectAndSearch(t *testing.T) {
 		t.Fatalf("INSERT error: %v", err)
 	}
 
-	db := gclib.NewGcpSqlWithDB(memDB, cfg)
+	var db sqllib.CloudSQL = gclib.NewGcpSqlWithDB(memDB, cfg)
 	tables, err := db.InspectTables(ctx, "")
 	if err != nil || len(tables) != 1 || tables[0] != "items" {
 		t.Fatalf("InspectTables = (%v, %v)", tables, err)

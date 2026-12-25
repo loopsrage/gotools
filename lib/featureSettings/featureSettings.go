@@ -5,9 +5,20 @@ import (
 	"sync"
 )
 
+// AttributeStore defines the reflection-backed feature attribute store contract.
+type AttributeStore interface {
+	SetAttribute(key string, value interface{})
+	Attribute(key interface{}) interface{}
+	AllAttributes() map[string]interface{}
+	ReadAttributes(to interface{})
+	AggregateAttributes(on interface{})
+}
+
 type Config struct {
 	attributes *sync.Map `bson:"-"`
 }
+
+var _ AttributeStore = (*Config)(nil)
 
 func NewConfig() *Config {
 	cfg := &Config{

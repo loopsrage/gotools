@@ -12,6 +12,23 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
+// Store defines the hierarchical dotted-path settings store contract.
+type Store interface {
+	ReloadFromBytes(raw []byte) error
+	ReloadFromFile(filePath string) error
+	MergeFromFile(filePath string) error
+	Get(dottedKey string, def any) any
+	Set(dottedKey string, val any)
+	GetString(dottedKey, def string) string
+	GetInt(dottedKey string, def int) int
+	GetFloat64(dottedKey string, def float64) float64
+	GetBool(dottedKey string, def bool) bool
+	GetStringSlice(dottedKey string, def []string) []string
+	RawAll() map[string]any
+	ToJSON() ([]byte, error)
+	WriteYAMLFile(filePath string) error
+}
+
 // SettingsStore is a thread-safe hierarchical YAML/JSON settings store with dotted-path
 // lookups (`Get("rag.chunk_size")`), atomic YAML persistence, and env overrides.
 type SettingsStore struct {
@@ -19,6 +36,8 @@ type SettingsStore struct {
 	path string
 	data map[string]any
 }
+
+var _ Store = (*SettingsStore)(nil)
 
 // NewSettingsStore initializes a SettingsStore from an optional initial map.
 func NewSettingsStore(initial map[string]any) *SettingsStore {

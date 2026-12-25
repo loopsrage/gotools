@@ -30,11 +30,19 @@ type ChatMessage struct {
 	Content string `json:"content"`
 }
 
+// AIClient defines the Azure OpenAI chat and embedding contract.
+type AIClient interface {
+	Chat(ctx context.Context, messages []ChatMessage, model string, temperature float64, maxTokens int) (string, error)
+	Embed(ctx context.Context, inputText, model string) ([]float64, error)
+}
+
 // AzureAi wraps the official openai-go/v3 Client configured with openai-go/v3/azure options.
 type AzureAi struct {
 	Config AzureAiConfig
 	Client openai.Client
 }
+
+var _ AIClient = (*AzureAi)(nil)
 
 // NewAzureAi validates configuration and constructs an AzureAi client backed by openai-go/v3/azure.
 func NewAzureAi(cfg AzureAiConfig) (*AzureAi, error) {

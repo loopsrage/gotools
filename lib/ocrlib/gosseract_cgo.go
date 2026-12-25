@@ -18,6 +18,8 @@ type GosseractProvider struct {
 	pool     chan *gosseract.Client
 }
 
+var _ Provider = (*GosseractProvider)(nil)
+
 // NewGosseractProvider creates a pooled CGo GosseractProvider when compiled with -tags gosseract.
 func NewGosseractProvider(tessDataPath, language string, poolSize int) (*GosseractProvider, error) {
 	if poolSize <= 0 {

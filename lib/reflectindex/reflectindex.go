@@ -14,12 +14,22 @@ import (
 // ErrNotFound is returned when a dot-notation path does not resolve to a field.
 var ErrNotFound = errors.New("reflectindex: path not found")
 
+// PathIndexer defines the reflection-based dot-notation struct field reader contract.
+type PathIndexer interface {
+	Fields() []string
+	Get(v any, path string) (reflect.Value, error)
+	GetInterface(v any, path string) (interface{}, bool)
+	Has(path string) bool
+}
+
 // Indexer reads values from a struct via dot-notation paths.
 type Indexer struct {
 	typ reflect.Type
 	// cache maps a dot path to the reflect.StructField index chain and final type.
 	cache map[string][]int
 }
+
+var _ PathIndexer = (*Indexer)(nil)
 
 // NewIndexer builds an Indexer for the given struct type. Only exported fields
 // are indexed; unexported fields are skipped.

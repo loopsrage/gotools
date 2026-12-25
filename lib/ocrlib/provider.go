@@ -139,12 +139,26 @@ type ProviderInfo struct {
 	IsDefault bool   `json:"is_default"`
 }
 
+// ProviderRegistry defines the swappable OCR provider registry contract.
+type ProviderRegistry interface {
+	Register(p Provider) error
+	Get(name string) (Provider, bool)
+	DefaultName() string
+	SetDefault(name string) error
+	ResolveProviders(requested []string) ([]Provider, error)
+	Names() []string
+	List() []ProviderInfo
+	CloseAll() error
+}
+
 // Registry manages thread-safe lookup and hot-swapping of OCR Provider implementations.
 type Registry struct {
 	idx         *index.Index
 	mu          sync.RWMutex
 	defaultName string
 }
+
+var _ ProviderRegistry = (*Registry)(nil)
 
 // NewRegistry creates an empty OCR Provider Registry.
 func NewRegistry() *Registry {

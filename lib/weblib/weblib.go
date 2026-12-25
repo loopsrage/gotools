@@ -70,10 +70,19 @@ func CORSMiddleware(allowedOrigins []string, next http.Handler) http.Handler {
 	})
 }
 
+// JSONConn defines a JSON-framed duplex connection contract (implemented by WSConn).
+type JSONConn interface {
+	ReadJSON(ctx context.Context, dst any) error
+	WriteJSON(ctx context.Context, v any) error
+	Close() error
+}
+
 // WSConn wraps coder/websocket.Conn with ergonomic JSON helpers.
 type WSConn struct {
 	Conn *websocket.Conn
 }
+
+var _ JSONConn = (*WSConn)(nil)
 
 // AcceptWebSocket upgrades an HTTP request to an RFC 6455 WebSocket connection.
 func AcceptWebSocket(w http.ResponseWriter, r *http.Request) (*WSConn, error) {

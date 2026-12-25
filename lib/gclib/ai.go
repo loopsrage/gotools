@@ -35,12 +35,21 @@ type EndpointSummary struct {
 	DisplayName string `json:"display_name"`
 }
 
+// AIClient defines the Vertex AI prediction and endpoint discovery contract.
+type AIClient interface {
+	Predict(ctx context.Context, endpointID string, instances []map[string]interface{}) ([]interface{}, error)
+	ListEndpoints(ctx context.Context) ([]EndpointSummary, error)
+	Close() error
+}
+
 // GcpAi wraps official Vertex AI PredictionClient and EndpointClient.
 type GcpAi struct {
 	Config           GcpAiConfig
 	PredictionClient *aiplatform.PredictionClient
 	EndpointClient   *aiplatform.EndpointClient
 }
+
+var _ AIClient = (*GcpAi)(nil)
 
 // NewGcpAi initializes Vertex AI PredictionClient and EndpointClient backed by cloud.google.com/go/aiplatform/apiv1.
 func NewGcpAi(cfg GcpAiConfig) (*GcpAi, error) {

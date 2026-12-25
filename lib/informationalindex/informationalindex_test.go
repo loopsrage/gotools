@@ -44,7 +44,7 @@ func TestInformationalIndexAndGotoolsSuite(t *testing.T) {
 	cfg.ShipLogs = false
 	client := ppsclient.NewClient(cfg)
 
-	idx := NewAgentInformationalGraphIndex(client, "agent_informational_graph", 64)
+	var idx GraphIndex = NewAgentInformationalGraphIndex(client, "agent_informational_graph", 64)
 	nid, err := idx.UpsertNode(context.Background(), "", "demo", "Go vector index", nil)
 	if err != nil || nid == "" {
 		t.Fatalf("UpsertNode: id=%q err=%v", nid, err)
@@ -54,7 +54,7 @@ func TestInformationalIndexAndGotoolsSuite(t *testing.T) {
 		t.Fatalf("Search: hits=%v err=%v", hits, err)
 	}
 
-	mcpSrv := NewGeodesicLifecycleMCPServer(client)
+	var mcpSrv mcplib.MCPServer = NewGeodesicLifecycleMCPServer(client)
 	if len(mcpSrv.ToolNames()) != 6 || len(mcpSrv.PromptNames()) != 2 {
 		t.Fatalf("unexpected geodesic MCP catalog: tools=%v prompts=%v", mcpSrv.ToolNames(), mcpSrv.PromptNames())
 	}
@@ -67,7 +67,7 @@ func TestInformationalIndexAndGotoolsSuite(t *testing.T) {
 	}
 
 	// Quick verification of FSBaseCrudService, settings, idlib, resilience, featureflags, secrets, webhook, email
-	crud := NewFSBaseCrudService(fileslib.NewMemoryFS())
+	var crud CRUDService = NewFSBaseCrudService(fileslib.NewMemoryFS())
 	if err := crud.Write(context.Background(), "/a/b.txt", []byte("hi")); err != nil {
 		t.Fatal(err)
 	}
@@ -77,25 +77,34 @@ func TestInformationalIndexAndGotoolsSuite(t *testing.T) {
 	if err := crud.Delete(context.Background(), "/a/b.txt"); err != nil {
 		t.Fatal(err)
 	}
-	ss, err := settings.LoadSettingsStoreFromBytes([]byte("server:\n  port: 8001\n"))
+	var ss settings.Store
+	ss, err = settings.LoadSettingsStoreFromBytes([]byte("server:\n  port: 8001\n"))
 	if err != nil || ss.GetInt("server.port", 0) != 8001 {
 		t.Fatalf("SettingsStore: %v", err)
 	}
 	if idlib.UUID5FromStrings("a", "b") != idlib.UUID5FromStrings("a", "b") {
 		t.Fatal("UUID5 non-deterministic")
 	}
-	cb := resilience.NewCircuitBreaker("test", 2, 0)
+	var cb resilience.Breaker = resilience.NewCircuitBreaker("test", 2, 0)
+	var rl resilience.Limiter = resilience.NewRateLimiter("test", 10, 5)
+	if err := resilience.Do(context.Background(), rl, cb, nil, func() error { return nil }); err != nil {
+		t.Fatalf("resilience.Do failed: %v", err)
+	}
+	var typedNilRL *resilience.RateLimiter
+	if err := resilience.Do(context.Background(), typedNilRL, nil, nil, func() error { return nil }); err != nil {
+		t.Fatalf("resilience.Do typed-nil failed: %v", err)
+	}
 	cb.RecordFailure()
 	cb.RecordFailure()
 	if cb.Allow() {
 		t.Fatal("circuit should be open")
 	}
-	ff := featureflags.NewStore()
+	var ff featureflags.FlagStore = featureflags.NewStore()
 	ff.Set(featureflags.FeatureFlag{Name: "beta", Enabled: true, RolloutPct: 100})
 	if !ff.Evaluate("beta", "u1", nil) {
 		t.Fatal("flag should evaluate true")
 	}
-	sec := secretslib.NewStore()
+	var sec secretslib.SecretStore = secretslib.NewStore()
 	sec.Set("API_KEY", "secret123")
 	if sec.Get("API_KEY", "") != "secret123" {
 		t.Fatal("secret mismatch")
@@ -106,7 +115,7 @@ func TestInformationalIndexAndGotoolsSuite(t *testing.T) {
 	if got := emaillib.RenderTemplate("Hello {name}!", map[string]any{"name": "Go"}); got != "Hello Go!" {
 		t.Fatalf("RenderTemplate: %q", got)
 	}
-	wq := webhooklib.NewWebhookQueue(0, 0)
+	var wq webhooklib.Queue = webhooklib.NewWebhookQueue(0, 0)
 	wq.Enqueue(webhooklib.Event{ID: "e1", URL: srv.URL, Payload: map[string]any{"ok": true}})
 	if d, f := wq.Flush(context.Background()); d != 1 || f != 0 {
 		t.Fatalf("webhook flush: d=%d f=%d", d, f)

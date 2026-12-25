@@ -18,6 +18,17 @@ import (
 	"golang.org/x/net/proxy"
 )
 
+// Tunnel defines the SSH port-forwarding tunnel lifecycle contract.
+type Tunnel interface {
+	LocalPort() uint16
+	RemotePort() uint16
+	Errors() <-chan error
+	Start() error
+	Close() error
+	RemoteHost() string
+	LocalHost() string
+}
+
 type Proxy struct {
 	ctx           context.Context
 	Config        *ssh.ClientConfig
@@ -40,6 +51,8 @@ type Proxy struct {
 
 	errs chan error
 }
+
+var _ Tunnel = (*Proxy)(nil)
 
 func (p *Proxy) LocalPort() uint16 {
 	return uint16(atomic.LoadUint32(&p.localPort))

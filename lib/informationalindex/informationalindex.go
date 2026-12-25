@@ -12,10 +12,21 @@ import (
 	"github.com/loopsrage/gotools/lib/mcplib"
 )
 
+// CRUDService defines the unified file CRUD contract over an underlying filesystem.
+type CRUDService interface {
+	Read(ctx context.Context, path string) ([]byte, error)
+	Write(ctx context.Context, path string, data []byte) error
+	Delete(ctx context.Context, path string) error
+	List(ctx context.Context, pattern string) ([]string, error)
+	Stat(ctx context.Context, path string) (fileslib.FileInfo, error)
+}
+
 // FSBaseCrudService exposes unified file CRUD operations over any fileslib.FS backend.
 type FSBaseCrudService struct {
 	FS fileslib.FS
 }
+
+var _ CRUDService = (*FSBaseCrudService)(nil)
 
 // NewFSBaseCrudService wraps a fileslib.FS implementation.
 func NewFSBaseCrudService(fs fileslib.FS) *FSBaseCrudService {
@@ -42,6 +53,13 @@ func (s *FSBaseCrudService) Stat(ctx context.Context, path string) (fileslib.Fil
 	return fileslib.Stat(ctx, s.FS, path)
 }
 
+// GraphIndex defines the knowledge/staging graph node indexing and search contract.
+type GraphIndex interface {
+	UpsertNode(ctx context.Context, nodeID, topicPath, content string, payload map[string]any) (string, error)
+	Search(ctx context.Context, query string, topK int, filter *ppsclient.Filter) ([]ppsclient.SearchHit, error)
+	DeleteNode(ctx context.Context, topicPath, nodeID string) (bool, error)
+}
+
 // AgentInformationalGraphIndex manages agent knowledge/staging graph nodes strictly via
 // go_mltools/ppsclient (zero PostgreSQL pgvector dependency).
 type AgentInformationalGraphIndex struct {
@@ -49,6 +67,8 @@ type AgentInformationalGraphIndex struct {
 	Collection string
 	Dim        int
 }
+
+var _ GraphIndex = (*AgentInformationalGraphIndex)(nil)
 
 // NewAgentInformationalGraphIndex constructs a PPS-backed informational graph index.
 func NewAgentInformationalGraphIndex(client *ppsclient.Client, collection string, dim int) *AgentInformationalGraphIndex {

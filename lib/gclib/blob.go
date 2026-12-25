@@ -39,6 +39,8 @@ type GcsBlob struct {
 	backend    fileslib.FS
 }
 
+var _ fileslib.FS = (*GcsBlob)(nil)
+
 // NewGcsBlob constructs a GcsBlob backed by official cloud.google.com/go/storage.Client.
 func NewGcsBlob(cfg GcsBlobConfig) (*GcsBlob, error) {
 	ctx := context.Background()

@@ -176,6 +176,16 @@ func AuditEntryFromMap(data map[string]interface{}) (*AuditEntry, error) {
 	return NewAuditEntry(actor, action, resource, details, opts...), nil
 }
 
+// Logger defines the hash-chained audit log contract.
+type Logger interface {
+	Name() string
+	Append(actor, action, resource string, details map[string]interface{}) *AuditEntry
+	Get(entryID string) (map[string]interface{}, bool)
+	Entries() []map[string]interface{}
+	Verify() bool
+	Count() int
+}
+
 // AuditLog maintains an append-only, SHA-256 hash-chained audit trail backed by index.Index.
 type AuditLog struct {
 	mu      sync.RWMutex
@@ -185,6 +195,8 @@ type AuditLog struct {
 	lockKey string
 	headKey string
 }
+
+var _ Logger = (*AuditLog)(nil)
 
 type headState struct {
 	previousHash *string

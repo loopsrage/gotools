@@ -14,6 +14,8 @@ type MLToolsProvider struct {
 	rec *visionembed.SequenceRecognizer
 }
 
+var _ Provider = (*MLToolsProvider)(nil)
+
 // NewMLToolsProvider constructs the built-in go_mltools UnifiedCompositeOCR provider.
 func NewMLToolsProvider(cfg MLToolsProviderConfig) (*MLToolsProvider, error) {
 	rec, err := visionembed.NewSequenceRecognizer(visionembed.SequenceConfig{

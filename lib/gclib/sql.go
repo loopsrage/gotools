@@ -53,6 +53,8 @@ type GcpSql struct {
 	Config GcpSqlConfig
 }
 
+var _ sqllib.CloudSQL = (*GcpSql)(nil)
+
 // NewGcpSql opens a database/sql handle using driverName (default "pgx") and dsn (default cfg.PostgresDSN()).
 func NewGcpSql(driverName, dsn string, cfg GcpSqlConfig) (*GcpSql, error) {
 	if driverName == "" {

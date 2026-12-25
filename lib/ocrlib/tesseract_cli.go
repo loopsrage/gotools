@@ -21,6 +21,8 @@ type TesseractCLIProvider struct {
 	psm         int
 }
 
+var _ Provider = (*TesseractCLIProvider)(nil)
+
 // NewTesseractCLIProvider locates the tesseract executable and constructs a TesseractCLIProvider.
 func NewTesseractCLIProvider(cfg TesseractProviderConfig) (*TesseractCLIProvider, error) {
 	bin := strings.TrimSpace(cfg.BinaryPath)

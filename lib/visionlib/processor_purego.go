@@ -15,6 +15,8 @@ import (
 
 type pureGoProcessor struct{}
 
+var _ Processor = (*pureGoProcessor)(nil)
+
 // NewProcessor returns the active vision Processor implementation (pure-Go when built without -tags gocv).
 func NewProcessor() Processor {
 	return &pureGoProcessor{}

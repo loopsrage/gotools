@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"math"
+	"reflect"
 	"sync"
 	"time"
 )
@@ -22,6 +23,17 @@ var (
 	ErrRateLimited  = errors.New("resilience: rate limit exceeded")
 )
 
+// Breaker defines the circuit breaker contract for load shedding and failure tracking.
+type Breaker interface {
+	State() CircuitState
+	Allow() bool
+	RecordSuccess()
+	RecordFailure()
+	Reset()
+	Execute(fn func() error) error
+	Status() map[string]any
+}
+
 // CircuitBreaker tracks consecutive failures and sheds load when tripped.
 type CircuitBreaker struct {
 	mu               sync.Mutex
@@ -33,6 +45,8 @@ type CircuitBreaker struct {
 	successes        int
 	lastFailure      time.Time
 }
+
+var _ Breaker = (*CircuitBreaker)(nil)
 
 // NewCircuitBreaker constructs a CircuitBreaker with sensible defaults.
 func NewCircuitBreaker(name string, failureThreshold int, recoveryTimeout time.Duration) *CircuitBreaker {
@@ -122,6 +136,12 @@ func (cb *CircuitBreaker) Status() map[string]any {
 	}
 }
 
+// Limiter defines the rate limiting contract.
+type Limiter interface {
+	Allow() bool
+	Status() map[string]any
+}
+
 // RateLimiter implements a thread-safe token bucket limiter.
 type RateLimiter struct {
 	mu         sync.Mutex
@@ -131,6 +151,8 @@ type RateLimiter struct {
 	tokens     float64
 	lastRefill time.Time
 }
+
+var _ Limiter = (*RateLimiter)(nil)
 
 // NewRateLimiter constructs a token bucket limiter.
 func NewRateLimiter(name string, ratePerSec float64, burst int) *RateLimiter {
@@ -227,13 +249,28 @@ func Retry(ctx context.Context, cfg RetryConfig, fn func() error) error {
 	return lastErr
 }
 
-// Do combines optional RateLimiter, CircuitBreaker, and Retry around fn.
-func Do(ctx context.Context, rl *RateLimiter, cb *CircuitBreaker, retry *RetryConfig, fn func() error) error {
+func isNilInterface(v any) bool {
+	if v == nil {
+		return true
+	}
+	rv := reflect.ValueOf(v)
+	switch rv.Kind() {
+	case reflect.Ptr, reflect.Interface, reflect.Slice, reflect.Map, reflect.Func, reflect.Chan:
+		return rv.IsNil()
+	default:
+		return false
+	}
+}
+
+// Do combines optional Limiter, Breaker, and Retry around fn.
+func Do(ctx context.Context, rl Limiter, cb Breaker, retry *RetryConfig, fn func() error) error {
+	hasRL := !isNilInterface(rl)
+	hasCB := !isNilInterface(cb)
 	runOnce := func() error {
-		if rl != nil && !rl.Allow() {
+		if hasRL && !rl.Allow() {
 			return ErrRateLimited
 		}
-		if cb != nil {
+		if hasCB {
 			return cb.Execute(fn)
 		}
 		return fn()

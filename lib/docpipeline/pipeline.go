@@ -8,6 +8,7 @@ import (
 	"image"
 	"math"
 	"path/filepath"
+	"reflect"
 	"sort"
 	"strings"
 	"sync"
@@ -23,21 +24,45 @@ import (
 	"github.com/loopsrage/gotools/lib/visionlib"
 )
 
+// Pipeline defines the document ingestion, OCR processing, and telemetry contract.
+type Pipeline interface {
+	OCRRegistry() ocrlib.ProviderRegistry
+	PPSClient() *ppsclient.Client
+	Stats() map[string]any
+	Close() error
+	Process(ctx context.Context, req SubmitRequest) (*ProcessResult, error)
+}
+
 // Engine runs the unified 7-stage indexQueue pipeline for both PDF documents and direct images.
 type Engine struct {
 	cfg       Config
 	ppsClient *ppsclient.Client
 	proc      visionlib.Processor
-	pdfRender *visionlib.PDFRenderer
+	pdfRender visionlib.DocumentRenderer
 	embedder  *visionembed.Embedder
-	ocrReg    *ocrlib.Registry
+	ocrReg    ocrlib.ProviderRegistry
 	abacus    *abacus.Abacus
 
 	ctx      context.Context
 	cancel   context.CancelFunc
 	wg       sync.WaitGroup
-	iq       *indexQueue.IndexQueue
+	iq       indexQueue.Queue
 	initOnce sync.Once
+}
+
+var _ Pipeline = (*Engine)(nil)
+
+func isNilInterface(v any) bool {
+	if v == nil {
+		return true
+	}
+	rv := reflect.ValueOf(v)
+	switch rv.Kind() {
+	case reflect.Ptr, reflect.Interface, reflect.Slice, reflect.Map, reflect.Func, reflect.Chan:
+		return rv.IsNil()
+	default:
+		return false
+	}
 }
 
 // NewEngine constructs and starts the indexQueue-backed OCR pipeline Engine.
@@ -46,9 +71,9 @@ func NewEngine(
 	cfg Config,
 	ppsClient *ppsclient.Client,
 	proc visionlib.Processor,
-	pdfRender *visionlib.PDFRenderer,
+	pdfRender visionlib.DocumentRenderer,
 	embedder *visionembed.Embedder,
-	ocrReg *ocrlib.Registry,
+	ocrReg ocrlib.ProviderRegistry,
 ) (*Engine, error) {
 	if parentCtx == nil {
 		parentCtx = context.Background()
@@ -57,10 +82,10 @@ func NewEngine(
 		ppsClient = ppsclient.NewClient(cfg.PhaseServer)
 	}
 	cfg.PhaseServer = ppsClient.Config()
-	if proc == nil {
+	if isNilInterface(proc) {
 		proc = visionlib.NewProcessor()
 	}
-	if pdfRender == nil {
+	if isNilInterface(pdfRender) {
 		pdfRender = visionlib.NewPDFRenderer(cfg.Pipeline.PDFiumMaxTotal)
 	}
 	if embedder == nil {
@@ -70,7 +95,7 @@ func NewEngine(
 			return nil, err
 		}
 	}
-	if ocrReg == nil {
+	if isNilInterface(ocrReg) {
 		var err error
 		ocrReg, err = ocrlib.NewDefaultRegistry(parentCtx, cfg.OCR)
 		if err != nil {
@@ -132,8 +157,8 @@ func NewEngine(
 	return e, nil
 }
 
-// OCRRegistry returns the active swappable OCR Registry.
-func (e *Engine) OCRRegistry() *ocrlib.Registry { return e.ocrReg }
+// OCRRegistry returns the active swappable OCR provider registry.
+func (e *Engine) OCRRegistry() ocrlib.ProviderRegistry { return e.ocrReg }
 
 // PPSClient returns the proceduralphaseserver Client.
 func (e *Engine) PPSClient() *ppsclient.Client { return e.ppsClient }

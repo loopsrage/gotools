@@ -2,6 +2,7 @@ package controller
 
 import (
 	"github.com/loopsrage/gotools/lib/clsr"
+	"github.com/loopsrage/gotools/lib/serviceController"
 	"sync/atomic"
 	"time"
 )
@@ -10,6 +11,8 @@ type Controller struct {
 	Tk       *time.Ticker
 	Interval int64
 }
+
+var _ serviceController.Controller = (*Controller)(nil)
 
 func (c *Controller) Close() error {
 	c.Tk.Stop()

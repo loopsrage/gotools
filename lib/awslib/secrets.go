@@ -20,11 +20,20 @@ type AwsSecretsConfig struct {
 	HTTPClient         *http.Client
 }
 
+// SecretsClient defines the AWS Secrets Manager client contract.
+type SecretsClient interface {
+	GetSecret(ctx context.Context, secretID string) (string, error)
+	PutSecret(ctx context.Context, secretID, secretString string) (map[string]interface{}, error)
+	ListSecrets(ctx context.Context, maxResults int) ([]map[string]interface{}, error)
+}
+
 // AwsSecrets wraps official aws-sdk-go-v2 secretsmanager.Client.
 type AwsSecrets struct {
 	Config AwsSecretsConfig
 	Client *secretsmanager.Client
 }
+
+var _ SecretsClient = (*AwsSecrets)(nil)
 
 // NewAwsSecrets constructs an AwsSecrets client backed by aws-sdk-go-v2 secretsmanager.Client.
 func NewAwsSecrets(cfg AwsSecretsConfig) (*AwsSecrets, error) {

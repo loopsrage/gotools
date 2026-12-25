@@ -84,6 +84,8 @@ type GmailClient struct {
 	svc *gmail.Service
 }
 
+var _ GmailService = (*GmailClient)(nil)
+
 // NewGmailClient constructs a GmailClient with normalized defaults when cfg is nil.
 func NewGmailClient(cfg *GmailConfig) *GmailClient {
 	norm := normalizeGmailConfig(cfg)

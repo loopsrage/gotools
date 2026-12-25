@@ -3,6 +3,7 @@ package queueController
 import (
 	"context"
 	"fmt"
+	"github.com/loopsrage/gotools/lib/concurr"
 	"github.com/loopsrage/gotools/lib/toggle"
 	"sync"
 )
@@ -13,6 +14,8 @@ type QueueActionWrapper struct {
 
 	debug *toggle.Toggle
 }
+
+var _ concurr.Action = (*QueueActionWrapper)(nil)
 
 func (q *QueueActionWrapper) SetDebug(to bool) {
 	q.debug.Set(to)

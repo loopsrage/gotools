@@ -12,10 +12,12 @@ import (
 
 // OllamaProvider executes multimodal vision OCR using gotools/lib/ollamalib.
 type OllamaProvider struct {
-	client *ollamalib.OllamaClient
+	client ollamalib.Client
 	model  string
 	prompt string
 }
+
+var _ Provider = (*OllamaProvider)(nil)
 
 // NewOllamaProvider constructs an OllamaProvider wrapping gotools/lib/ollamalib.
 func NewOllamaProvider(ctx context.Context, cfg OllamaProviderConfig) (*OllamaProvider, error) {
@@ -23,16 +25,31 @@ func NewOllamaProvider(ctx context.Context, cfg OllamaProviderConfig) (*OllamaPr
 	if model == "" {
 		return nil, errors.New("ocrlib(ollama): Model is required")
 	}
-	prompt := strings.TrimSpace(cfg.Prompt)
-	if prompt == "" {
-		prompt = "Extract all visible text verbatim without commentary."
-	}
 	cl, err := ollamalib.NewOllamaClient(ctx, cfg.EmbeddingModel, model)
 	if err != nil {
 		return nil, err
 	}
+	return NewOllamaProviderWithClient(cl, model, cfg.Prompt)
+}
+
+// NewOllamaProviderWithClient constructs an OllamaProvider using any ollamalib.Client implementation.
+func NewOllamaProviderWithClient(client ollamalib.Client, model, prompt string) (*OllamaProvider, error) {
+	if client == nil {
+		return nil, errors.New("ocrlib(ollama): client is required")
+	}
+	model = strings.TrimSpace(model)
+	if model == "" {
+		model = strings.TrimSpace(client.Model())
+	}
+	if model == "" {
+		return nil, errors.New("ocrlib(ollama): Model is required")
+	}
+	prompt = strings.TrimSpace(prompt)
+	if prompt == "" {
+		prompt = "Extract all visible text verbatim without commentary."
+	}
 	return &OllamaProvider{
-		client: cl,
+		client: client,
 		model:  model,
 		prompt: prompt,
 	}, nil

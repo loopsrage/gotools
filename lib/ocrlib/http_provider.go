@@ -23,6 +23,8 @@ type HTTPProvider struct {
 	httpClient *http.Client
 }
 
+var _ Provider = (*HTTPProvider)(nil)
+
 // NewHTTPProvider constructs a swappable HTTP OCR provider.
 func NewHTTPProvider(cfg HTTPProviderConfig) (*HTTPProvider, error) {
 	ep := strings.TrimSpace(cfg.Endpoint)

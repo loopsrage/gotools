@@ -40,6 +40,8 @@ type AwsBlob struct {
 	backend    fileslib.FS
 }
 
+var _ fileslib.FS = (*AwsBlob)(nil)
+
 // NewAwsBlob constructs an AwsBlob backed by aws-sdk-go-v2 s3.Client.
 func NewAwsBlob(cfg AwsBlobConfig) (*AwsBlob, error) {
 	awsCfg, err := BuildAWSConfig(

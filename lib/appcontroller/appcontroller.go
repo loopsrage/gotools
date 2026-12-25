@@ -12,11 +12,20 @@ import (
 	"time"
 )
 
+// ServiceRegistry defines a named application service registry contract.
+type ServiceRegistry interface {
+	Register(name string, svc any)
+	Get(name string) (any, bool)
+	Names() []string
+}
+
 // AppIndex is a thread-safe named registry of application controllers / services.
 type AppIndex struct {
 	mu    sync.RWMutex
 	items map[string]any
 }
+
+var _ ServiceRegistry = (*AppIndex)(nil)
 
 // NewAppIndex creates an empty AppIndex.
 func NewAppIndex() *AppIndex {
@@ -50,6 +59,13 @@ func (a *AppIndex) Names() []string {
 	return out
 }
 
+// Worker defines a background worker lifecycle contract managed by WebAppWithWorkers.
+type Worker interface {
+	Start(parent context.Context)
+	Stop()
+	Status() map[string]any
+}
+
 // PeriodicProducer runs a callback periodically on a background goroutine until stopped.
 type PeriodicProducer struct {
 	Name     string
@@ -63,6 +79,8 @@ type PeriodicProducer struct {
 	cancel   context.CancelFunc
 	wg       sync.WaitGroup
 }
+
+var _ Worker = (*PeriodicProducer)(nil)
 
 // NewPeriodicProducer constructs a PeriodicProducer.
 func NewPeriodicProducer(name string, interval time.Duration, fn func(ctx context.Context) error) *PeriodicProducer {
@@ -137,12 +155,19 @@ func (p *PeriodicProducer) Status() map[string]any {
 	}
 }
 
-// WebAppWithWorkers manages an HTTP server alongside registered background PeriodicProducers
+// Runner defines a managed application lifecycle entrypoint.
+type Runner interface {
+	Run(ctx context.Context) error
+}
+
+// WebAppWithWorkers manages an HTTP server alongside registered background Workers
 // with SIGINT/SIGTERM graceful shutdown.
 type WebAppWithWorkers struct {
 	Server  *http.Server
-	Workers []*PeriodicProducer
+	Workers []Worker
 }
+
+var _ Runner = (*WebAppWithWorkers)(nil)
 
 // Run starts all workers and serves HTTP until ctx cancels or SIGINT/SIGTERM arrives.
 func (w *WebAppWithWorkers) Run(ctx context.Context) error {

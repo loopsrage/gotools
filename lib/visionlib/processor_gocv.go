@@ -16,6 +16,8 @@ import (
 
 type gocvProcessor struct{}
 
+var _ Processor = (*gocvProcessor)(nil)
+
 // NewProcessor returns the OpenCV4-accelerated Processor when compiled with -tags gocv.
 func NewProcessor() Processor {
 	return &gocvProcessor{}

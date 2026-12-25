@@ -96,6 +96,25 @@ func NewIndexQueueActions(ctx context.Context, wg *sync.WaitGroup, workerCount i
 	return actions
 }
 
+// Queue defines the multi-stage backpressure-bounded work queue contract.
+type Queue interface {
+	Start()
+	StoreStageAction(name string, cfg *ActionConfig)
+	LoadStageAction(name string) *ActionConfig
+	SetMaxSize(actionKey string, maxSize int64)
+	Enqueue(actionKey, key string, value interface{}) (string, error)
+	EnqueueContext(ctx context.Context, actionKey, key string, value interface{}) (string, error)
+	Flush(actionKey string) int
+	FlushAll() int
+	TaskComplete(actionKey string)
+	WaitForCompletions(ctx context.Context) error
+	InFlight(actionKey string) int64
+	TotalInFlight() int64
+	Completed() int64
+	Total() int64
+	Close()
+}
+
 // IndexQueue manages backpressure-bounded, multi-stage task queues backed by index.Index
 // and queueController.QueueController.
 type IndexQueue struct {
@@ -116,6 +135,8 @@ type IndexQueue struct {
 	completedTasks int64
 	totalTasks     int64
 }
+
+var _ Queue = (*IndexQueue)(nil)
 
 // NewIndexQueue initializes an IndexQueue from a stage ActionConfig map.
 func NewIndexQueue(parentCtx context.Context, actions map[string]*ActionConfig) *IndexQueue {

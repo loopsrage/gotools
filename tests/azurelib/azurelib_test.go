@@ -395,7 +395,7 @@ func TestAzureSqlConStrInspectAndSearch(t *testing.T) {
 		t.Fatalf("INSERT error: %v", err)
 	}
 
-	db := azurelib.NewAzureSqlWithDB(memDB, cfg)
+	var db sqllib.CloudSQL = azurelib.NewAzureSqlWithDB(memDB, cfg)
 	tables, err := db.InspectTables(ctx, "")
 	if err != nil || len(tables) != 1 || tables[0] != "items" {
 		t.Fatalf("InspectTables = (%v, %v)", tables, err)

@@ -17,6 +17,11 @@ import (
 	"golang.org/x/net/html"
 )
 
+// RobotsPolicy checks whether a target URL is permitted by robots.txt rules.
+type RobotsPolicy interface {
+	Allowed(ctx context.Context, targetURL string) bool
+}
+
 // RobotsChecker fetches, caches, and evaluates RFC 9309 robots.txt Disallow/Allow rules.
 type RobotsChecker struct {
 	mu        sync.RWMutex
@@ -24,6 +29,8 @@ type RobotsChecker struct {
 	client    *http.Client
 	rules     map[string]robotsRules
 }
+
+var _ RobotsPolicy = (*RobotsChecker)(nil)
 
 type robotsRules struct {
 	fetchedAt time.Time
@@ -170,12 +177,19 @@ type PageResult struct {
 	FetchedAt   string     `json:"fetched_at"`
 }
 
+// Fetcher defines the web page, JSON, and feed fetching contract.
+type Fetcher interface {
+	Fetch(ctx context.Context, targetURL string, opts FetchOptions) (*PageResult, error)
+}
+
 // Scraper fetches and cleans web pages, JSON endpoints, and RSS/Atom feeds, with optional chromedp rendering.
 type Scraper struct {
 	UserAgent string
 	Client    *http.Client
-	Robots    *RobotsChecker
+	Robots    RobotsPolicy
 }
+
+var _ Fetcher = (*Scraper)(nil)
 
 // NewScraper constructs a Scraper with default HTTP timeout and robots.txt checker.
 func NewScraper(userAgent string, timeout time.Duration) *Scraper {
@@ -194,7 +208,7 @@ func NewScraper(userAgent string, timeout time.Duration) *Scraper {
 
 // Fetch retrieves targetURL using HTTP or headless Chromium (chromedp when RenderJS=true with HTTP fallback).
 func (s *Scraper) Fetch(ctx context.Context, targetURL string, opts FetchOptions) (*PageResult, error) {
-	if opts.RespectRobots && !s.Robots.Allowed(ctx, targetURL) {
+	if opts.RespectRobots && s.Robots != nil && !s.Robots.Allowed(ctx, targetURL) {
 		return nil, fmt.Errorf("scraperlib: blocked by robots.txt: %s", targetURL)
 	}
 	if opts.RenderJS {

@@ -96,14 +96,18 @@ func TestEnginePDFAndDirectImagePipeline(t *testing.T) {
 	cfg.PhaseServer.OAuthToken = "unit-token"
 	cfg.PhaseServer.ShipLogs = false
 
-	sharedRend := visionlib.NewPDFRenderer(2)
+	var sharedRend visionlib.DocumentRenderer = visionlib.NewPDFRenderer(2)
 	defer sharedRend.Close()
 
+	var eng docpipeline.Pipeline
 	eng, err := docpipeline.NewEngine(ctx, cfg, nil, nil, sharedRend, nil, nil)
 	if err != nil {
 		t.Fatalf("NewEngine: %v", err)
 	}
 	defer eng.Close()
+	if eng.OCRRegistry() == nil {
+		t.Fatal("expected non-nil OCRRegistry")
+	}
 
 	// 1. Multi-page PDF
 	pdfBytes := visionlib.BuildMultiPagePDF([]string{"PIPELINE ONE", "STAGE 2026"})

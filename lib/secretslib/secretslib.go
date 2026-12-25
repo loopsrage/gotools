@@ -8,6 +8,16 @@ import (
 	"sync"
 )
 
+// SecretStore defines the secret lookup and management contract.
+type SecretStore interface {
+	LoadDotEnv(path string) error
+	Get(name, defaultVal string) string
+	Has(name string) bool
+	Set(name, value string)
+	Delete(name string)
+	ListKeys() []string
+}
+
 // Store resolves secrets in priority order: in-memory overrides -> env vars ->
 // `<NAME>_FILE` Docker/K8s mounted secret files -> `.env` files.
 type Store struct {
@@ -15,6 +25,8 @@ type Store struct {
 	cache   map[string]string
 	envFile map[string]string
 }
+
+var _ SecretStore = (*Store)(nil)
 
 // NewStore creates a Secrets Store, optionally preloading key/value pairs from dotEnvPaths.
 func NewStore(dotEnvPaths ...string) *Store {

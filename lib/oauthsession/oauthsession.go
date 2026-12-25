@@ -44,6 +44,19 @@ type SessionClaims struct {
 	ExpiresAt int64    `json:"exp"`
 }
 
+// SessionManager defines the OAuth2 and HMAC session cookie management contract.
+type SessionManager interface {
+	ConfigSnapshot() Config
+	IssueSession(sub, email, name, picture string, roles []string) (string, SessionClaims, error)
+	VerifySession(token string) (*SessionClaims, error)
+	Revoke(jti string, expiresAt int64)
+	SetSessionCookie(w http.ResponseWriter, token string)
+	ClearSessionCookie(w http.ResponseWriter)
+	ExtractRequestSession(r *http.Request) (*SessionClaims, error)
+	ExchangeGoogleAuthCode(ctx context.Context, code, redirectURI string) (map[string]any, error)
+	VerifyGoogleIDToken(ctx context.Context, idToken string) (sub, email, name, picture string, err error)
+}
+
 // Manager handles session signing, verification, revocation, Google OAuth2 code exchange,
 // ID token validation, and RBAC checks.
 type Manager struct {
@@ -52,6 +65,8 @@ type Manager struct {
 	revoked map[string]int64
 	client  *http.Client
 }
+
+var _ SessionManager = (*Manager)(nil)
 
 // NewManager initializes a Manager; generates a random ephemeral SessionSecret if empty.
 func NewManager(cfg Config) *Manager {
