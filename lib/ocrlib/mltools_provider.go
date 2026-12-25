@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/loopsrage/go_mltools/harnesses"
-	"github.com/loopsrage/go_mltools/visionembed"
+	harnesses "github.com/loopsrage/go_harness"
+	"github.com/loopsrage/go_polyphonicmodel/visionembed"
 )
 
 // MLToolsProvider adapts go_mltools/visionembed.SequenceRecognizer (or any harnesses.Inferrer)

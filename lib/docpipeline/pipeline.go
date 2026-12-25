@@ -13,9 +13,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/loopsrage/go_mltools/polyphonic/abacus"
+	"github.com/loopsrage/go_polyphonicmodel/abacus"
 	"github.com/loopsrage/go_proceduralphasespace/ppsclient"
-	"github.com/loopsrage/go_mltools/visionembed"
+	"github.com/loopsrage/go_polyphonicmodel/visionembed"
 	"github.com/loopsrage/gotools/lib/fileslib"
 	"github.com/loopsrage/gotools/lib/indexQueue"
 	"github.com/loopsrage/gotools/lib/ocrlib"

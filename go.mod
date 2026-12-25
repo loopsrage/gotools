@@ -1,6 +1,6 @@
 module github.com/loopsrage/gotools
 
-go 1.27
+go 1.27.4
 
 require (
 	cloud.google.com/go/aiplatform v1.127.1
@@ -23,7 +23,8 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/klippa-app/go-pdfium v1.21.5
-	github.com/loopsrage/go_mltools v0.0.0-20261208020823-896f0738b4c3
+	github.com/loopsrage/go_harness v0.0.0
+	github.com/loopsrage/go_polyphonicmodel v0.0.0
 	github.com/loopsrage/go_proceduralphasespace v0.0.0-20261215181500-c9faf0500000
 	github.com/microsoft/go-mssqldb v1.12.0
 	github.com/ollama/ollama v0.40.16
@@ -103,8 +104,11 @@ require (
 	github.com/klauspost/compress v1.20.3 // indirect
 	github.com/klauspost/cpuid/v2 v2.4.1 // indirect
 	github.com/kylelemons/godebug v1.1.0 // indirect
-	github.com/loopsrage/go_torch v0.0.0-20261126171823-9a46af4c4ef7 // indirect
-	github.com/loopsrage/tensor v0.0.0-20261208020821-45ce7aab1a83 // indirect
+	github.com/loopsrage/go_neural_networks v0.0.0 // indirect
+	github.com/loopsrage/go_rgflowtraining v0.0.0 // indirect
+	github.com/loopsrage/go_torch v0.0.0 // indirect
+	github.com/loopsrage/godantic v0.0.0 // indirect
+	github.com/loopsrage/tensor v0.0.0 // indirect
 	github.com/mailru/easyjson v0.7.7 // indirect
 	github.com/mattn/go-colorable v0.1.12 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
@@ -150,3 +154,11 @@ replace github.com/loopsrage/go_mltools => ../go_mltools
 replace github.com/loopsrage/go_torch => ../go_torch
 
 replace github.com/loopsrage/go_neural_networks => ../go_neural_networks
+
+replace github.com/loopsrage/go_polyphonicmodel => ../go_polyphonicmodel
+
+replace github.com/loopsrage/go_harness => ../go_harness
+
+replace github.com/loopsrage/godantic => ../godantic
+
+replace github.com/loopsrage/go_rgflowtraining => ../go_rgflowtraining
