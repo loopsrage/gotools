@@ -311,6 +311,9 @@ func NewDefaultRegistry(ctx context.Context, cfg Config) (*Registry, error) {
 			return nil, err
 		}
 		_ = reg.Register(mp)
+		if ap := NewAnyOCRProviderFromExpert(mp.Expert()); ap != nil {
+			_ = reg.Register(ap)
+		}
 	}
 	if cfg.HTTP.Enabled && strings.TrimSpace(cfg.HTTP.Endpoint) != "" {
 		hp, err := NewHTTPProvider(cfg.HTTP)
